@@ -41,10 +41,10 @@ export function Header() {
           </nav>
 
           <div className="hidden md:flex items-center space-x-4">
-            <div className="flex items-center text-primary">
+            <a href="tel:+18634479805" className="flex items-center text-primary">
               <Phone className="h-4 w-4 mr-2" />
-              <span>(555) 123-4567</span>
-            </div>
+              <span>(863) 447-9805</span>
+            </a>
             <Button onClick={() => scrollToSection('calculator')}>
               Get Quote
             </Button>
@@ -81,10 +81,10 @@ export function Header() {
               <button onClick={() => scrollToSection('contact')} className="text-left text-foreground hover:text-primary transition-colors">
                 Contact
               </button>
-              <div className="flex items-center text-primary pt-2">
+              <a href="tel:+18634479805" className="flex items-center text-primary pt-2">
                 <Phone className="h-4 w-4 mr-2" />
-                <span>(555) 123-4567</span>
-              </div>
+                <span>(863) 447-9805</span>
+              </a>
               <Button onClick={() => scrollToSection('calculator')} className="self-start">
                 Get Quote
               </Button>

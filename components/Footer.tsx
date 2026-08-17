@@ -56,7 +56,9 @@ export function Footer() {
               <div className="flex items-center space-x-3">
                 <Phone className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="font-semibold text-foreground">(555) 123-4567</p>
+                  <a href="tel:+18634479805" className="font-semibold text-foreground">
+                    (863) 447-9805
+                  </a>
                   <p className="text-sm text-muted-foreground">24/7 Emergency Line</p>
                 </div>
               </div>

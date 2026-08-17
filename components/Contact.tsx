@@ -35,7 +35,9 @@ export function Contact() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <p className="text-2xl font-bold text-primary">(555) 123-4567</p>
+                  <a href="tel:+18634479805" className="text-2xl font-bold text-primary">
+                    (863) 447-9805
+                  </a>
                   <p className="text-gray-600">Available 24/7 for storm emergencies</p>
                   <p className="text-sm text-gray-500">Monday-Friday: 7:00 AM - 7:00 PM<br />Saturday: 8:00 AM - 5:00 PM</p>
                 </div>
@@ -115,7 +117,7 @@ export function Contact() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone">Phone Number *</Label>
-                      <Input id="phone" type="tel" placeholder="(555) 123-4567" required />
+                      <Input id="phone" type="tel" placeholder="Enter your phone number" required />
                     </div>
                   </div>
 
