@@ -36,7 +36,8 @@ export function generateMetadata({ params }: BlogPostPageProps): Metadata {
 
   return {
     title: `${post.title} | Garcia Professional Stucco Blog`,
-    description: post.summary
+    description: post.summary,
+    alternates: { canonical: post.url },
   };
 }
 

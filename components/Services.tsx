@@ -1,85 +1,50 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { Home, Wrench, Paintbrush, Zap } from "lucide-react";
+import { StuccoRepairIllustration } from "./StuccoRepairIllustration";
+
+const services = [
+  {
+    title: "Stucco repair",
+    description: "Repair cracks, chips, and damaged areas, with attention to matching the surrounding finish.",
+    artwork: "M47 3 35 24l9 13-16 12 6 19-14 10M35 24l-13-3-9-13m31 29 14-4 12 9M28 49l-12 5-10-4m28 18 18 1 10 9",
+    tilt: "-rotate-6",
+  },
+  {
+    title: "New installation",
+    description: "Apply stucco to new construction and home additions.",
+    artwork: "M8 11h61v54H8zm0 18h61M8 47h61M28 11v18m21 0v18M28 47v18M14 71h61V17",
+    tilt: "rotate-6",
+  },
+  {
+    title: "Restoration",
+    description: "Restore worn exteriors and surfaces damaged by Florida weather.",
+    artwork: "m10 62 33-35 29 24-62 11Zm29-28 8-12 13 6m-8-4 8-12c3-5 10-1 8 4l-7 13M15 70q26 4 53-11M22 77q27 1 49-10",
+    tilt: "-rotate-12",
+  },
+  {
+    title: "Painting and finishing",
+    description: "Prepare and repaint exterior stucco or update its texture and finish.",
+    artwork: "M12 13h42a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5Zm47 10h10v20H36v12m-5 0h10v20H31zM14 19h31",
+    tilt: "rotate-12",
+  },
+];
 
 export function Services() {
-  const services = [
-    {
-      icon: Home,
-      title: "New Stucco Installation",
-      description: "Complete stucco installation for new construction and home additions in Florida. Using premium materials engineered to withstand Florida's humid climate and weather.",
-      image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-      features: ["Florida-grade materials", "Hurricane-resistant", "Custom textures", "15-year warranty"]
-    },
-    {
-      icon: Wrench,
-      title: "Stucco Repair & Restoration",
-      description: "Expert repair services for cracks, chips, and Florida weather damage including hurricane and storm damage. We restore your stucco to like-new condition.",
-      image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-      features: ["Storm damage repair", "Color matching", "Texture restoration", "Florida waterproofing"]
-    },
-    {
-      icon: Paintbrush,
-      title: "Stucco Painting & Finishing",
-      description: "Professional painting and finishing services using UV-resistant paints perfect for Florida's intense sun and humidity.",
-      image: "https://images.unsplash.com/photo-1562259949-e8e7689d7828?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-      features: ["Color consultation", "Florida-grade paints", "Surface preparation", "Superior UV protection"]
-    },
-    {
-      icon: Zap,
-      title: "Emergency Stucco Services",
-      description: "24/7 emergency repair services for Florida storm damage, hurricane damage, structural issues, and urgent stucco problems throughout the Okeechobee area.",
-      image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80",
-      features: ["24/7 availability", "Rapid response in Okeechobee area", "Insurance claims assistance", "Storm protection"]
-    }
-  ];
-
   return (
-    <section id="services" className="py-20 bg-background transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
-            Professional Stucco Services in South Florida
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            From new installations to emergency storm repairs, Garcia Professional Stucco provides complete solutions for Florida homes with unmatched quality and reliability.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {services.map((service, index) => (
-            <Card key={index} className="group hover:shadow-xl transition-all duration-300 border-border shadow-lg">
-              <div className="relative overflow-hidden rounded-t-lg">
-                <ImageWithFallback
-                  src={service.image}
-                  alt={service.title}
-                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute top-4 left-4 bg-card rounded-full p-3 shadow-lg border border-border">
-                  <service.icon className="h-6 w-6 text-primary" />
-                </div>
-              </div>
-              
-              <CardHeader>
-                <CardTitle className="text-xl text-foreground">{service.title}</CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  {service.description}
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent>
-                <ul className="space-y-2">
-                  {service.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="flex items-center text-sm text-muted-foreground">
-                      <div className="w-2 h-2 bg-primary rounded-full mr-3" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+    <section id="services" className="relative isolate mx-auto max-w-7xl scroll-mt-24 overflow-hidden rounded bg-muted px-4 py-12 lg:px-8">
+      <StuccoRepairIllustration />
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 180 68" className="pointer-events-none absolute -bottom-4 -left-6 h-16 w-44 -rotate-6 text-[#923e2b] opacity-25 sm:left-[12%]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+        <path d="M2 41Q49 5 151 5M7 51Q61 16 176 16M22 58q62-30 131-28M38 62q54-19 110-17M74 61l38-6" />
+      </svg>
+      <h2 className="relative max-w-[65%] text-3xl font-semibold tracking-tight">Stucco services</h2>
+      <div className="relative mt-6 grid gap-x-8 gap-y-4 rounded bg-background p-4 sm:grid-cols-2 sm:p-6">
+        {services.map(({ title, description, artwork, tilt }) => (
+          <div key={title} className="relative border-t py-4 pr-14 sm:pr-16 lg:pr-24">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 80 80" className={`pointer-events-none absolute right-0 top-5 h-11 w-11 text-[#923e2b] opacity-40 sm:h-14 sm:w-14 lg:right-2 lg:h-[4.5rem] lg:w-[4.5rem] ${tilt}`} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d={artwork} />
+            </svg>
+            <h3 className="text-xl font-medium">{title}</h3>
+            <p className="mt-2 text-muted-foreground">{description}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

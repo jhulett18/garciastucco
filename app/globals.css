@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 36 33% 96%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
     --card-foreground: 240 10% 3.9%;
@@ -56,4 +56,53 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+.stucco-repair-cover {
+  transform-box: fill-box;
+  transform-origin: left;
+}
+
+.stucco-repair-trowel {
+  transform: translateX(37px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-repair-state="ready"] .stucco-repair-cover {
+    transform: scaleX(0);
+  }
+
+  [data-repair-state="ready"] .stucco-repair-finish {
+    opacity: 0;
+  }
+
+  [data-repair-state="ready"] .stucco-repair-trowel {
+    transform: translateX(-42px);
+  }
+
+  [data-repair-state="played"] .stucco-repair-cover {
+    animation: stucco-repair-fill 700ms ease-out both;
+  }
+
+  [data-repair-state="played"] .stucco-repair-finish {
+    animation: stucco-repair-reveal 700ms ease-out both;
+  }
+
+  [data-repair-state="played"] .stucco-repair-trowel {
+    animation: stucco-repair-pass 700ms ease-out both;
+  }
+}
+
+@keyframes stucco-repair-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes stucco-repair-reveal {
+  0%, 40% { opacity: 0; }
+  100% { opacity: .55; }
+}
+
+@keyframes stucco-repair-pass {
+  from { transform: translateX(-42px); }
+  to { transform: translateX(37px); }
 }

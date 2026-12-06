@@ -1,27 +1,13 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calculator, Home, FileText, Phone } from "lucide-react";
+import { stuccoPrice, type QuoteData } from "./stuccoPrice";
 
-interface QuoteData {
-  projectType: string;
-  surfaceArea: number;
-  stuccoType: string;
-  textureType: string;
-  wallHeight: string;
-  accessibility: string;
-  includeRepairs: boolean;
-  includePainting: boolean;
-  timeline: string;
-}
-
-export function QuoteCalculator() {
-  const [activeTab, setActiveTab] = useState("calculator");
-  const [quoteData, setQuoteData] = useState<QuoteData>({
+const StuccoScene = dynamic(() => import("./StuccoScene"), { ssr: false });
+const initial: QuoteData = {
     projectType: "",
     surfaceArea: 0,
     stuccoType: "",
@@ -31,337 +17,222 @@ export function QuoteCalculator() {
     includeRepairs: false,
     includePainting: false,
     timeline: ""
-  });
+};
+const selectClass = "min-h-11 w-full rounded-md border border-input bg-background px-3 text-base";
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-  const [calculatedQuote, setCalculatedQuote] = useState<number | null>(null);
-  const [showResults, setShowResults] = useState(false);
+export function QuoteCalculator() {
+  const section = useRef<HTMLElement>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [state, setState] = useState({ quoteData: initial, field: null as keyof QuoteData | null, delta: null as number | null, undo: null as QuoteData | null });
+  const { quoteData, field, delta } = state;
+  const [previewArea, setPreviewArea] = useState(initial.surfaceArea);
+  const sceneData = useMemo(() => ({ ...quoteData, surfaceArea: previewArea }), [quoteData, previewArea]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setPreviewArea(quoteData.surfaceArea), 180);
+    return () => window.clearTimeout(timer);
+  }, [quoteData.surfaceArea]);
+  const total = stuccoPrice(quoteData);
+  const animatedTotal = useAnimatedTotal(total);
 
-  const calculateQuote = () => {
-    if (!quoteData.projectType || !quoteData.surfaceArea || !quoteData.stuccoType) {
-      alert("Please fill in all required fields");
-      return;
-    }
+  useEffect(() => {
+    const element = section.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShowPreview(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "240px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
-    let basePrice = 0;
-    
-    // Base pricing per square foot by project type
-    switch (quoteData.projectType) {
-      case "new-installation":
-        basePrice = 8.50;
-        break;
-      case "repair":
-        basePrice = 12.00;
-        break;
-      case "restoration":
-        basePrice = 15.00;
-        break;
-      case "painting":
-        basePrice = 4.50;
-        break;
-      default:
-        basePrice = 8.50;
-    }
-
-    // Stucco type multipliers
-    const stuccoMultipliers = {
-      "traditional": 1.0,
-      "acrylic": 1.2,
-      "synthetic": 1.4,
-      "cement": 0.9
-    };
-
-    // Texture type multipliers
-    const textureMultipliers = {
-      "smooth": 1.0,
-      "sand": 1.1,
-      "dash": 1.2,
-      "lace": 1.3,
-      "spanish-lace": 1.4
-    };
-
-    // Height multipliers
-    const heightMultipliers = {
-      "single-story": 1.0,
-      "two-story": 1.3,
-      "three-story": 1.6
-    };
-
-    // Accessibility multipliers
-    const accessibilityMultipliers = {
-      "easy": 1.0,
-      "moderate": 1.2,
-      "difficult": 1.5
-    };
-
-    let finalPrice = basePrice * quoteData.surfaceArea;
-    
-    // Apply multipliers
-    if (quoteData.stuccoType && stuccoMultipliers[quoteData.stuccoType as keyof typeof stuccoMultipliers]) {
-      finalPrice *= stuccoMultipliers[quoteData.stuccoType as keyof typeof stuccoMultipliers];
-    }
-    
-    if (quoteData.textureType && textureMultipliers[quoteData.textureType as keyof typeof textureMultipliers]) {
-      finalPrice *= textureMultipliers[quoteData.textureType as keyof typeof textureMultipliers];
-    }
-    
-    if (quoteData.wallHeight && heightMultipliers[quoteData.wallHeight as keyof typeof heightMultipliers]) {
-      finalPrice *= heightMultipliers[quoteData.wallHeight as keyof typeof heightMultipliers];
-    }
-    
-    if (quoteData.accessibility && accessibilityMultipliers[quoteData.accessibility as keyof typeof accessibilityMultipliers]) {
-      finalPrice *= accessibilityMultipliers[quoteData.accessibility as keyof typeof accessibilityMultipliers];
-    }
-
-    // Add-ons
-    if (quoteData.includeRepairs) {
-      finalPrice += quoteData.surfaceArea * 3.50;
-    }
-    
-    if (quoteData.includePainting) {
-      finalPrice += quoteData.surfaceArea * 2.75;
-    }
-
-    // Timeline adjustments
-    if (quoteData.timeline === "rush") {
-      finalPrice *= 1.25;
-    } else if (quoteData.timeline === "flexible") {
-      finalPrice *= 0.95;
-    }
-
-    setCalculatedQuote(Math.round(finalPrice));
-    setShowResults(true);
-  };
-
-  const resetCalculator = () => {
-    setQuoteData({
-      projectType: "",
-      surfaceArea: 0,
-      stuccoType: "",
-      textureType: "",
-      wallHeight: "",
-      accessibility: "",
-      includeRepairs: false,
-      includePainting: false,
-      timeline: ""
+  function update<K extends keyof QuoteData>(key: K, value: QuoteData[K]) {
+    setState((previous) => {
+      const next = { ...previous.quoteData, [key]: value };
+      const before = stuccoPrice(previous.quoteData);
+      const after = stuccoPrice(next);
+      return { quoteData: next, field: key, undo: previous.quoteData, delta: before === null || after === null ? null : after - before };
     });
-    setCalculatedQuote(null);
-    setShowResults(false);
-  };
+  }
+
+  function difference(key: keyof QuoteData) {
+    if (field !== key || delta === null) return null;
+    return <p className="text-sm text-muted-foreground">{delta === 0 ? "No price change" : `${delta > 0 ? "Adds" : "Subtracts"} ${currency.format(Math.abs(delta))} from the estimate`}</p>;
+  }
 
   return (
-    <section id="calculator" className="py-20 bg-muted/50 transition-colors duration-300">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
-            Get Your Instant Stucco Quote
-          </h2>
-          <p className="text-xl text-muted-foreground">
-            Use our advanced calculator to get an accurate estimate for your stucco project in seconds.
-          </p>
+    <section ref={section} id="calculator" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-12">
+      <h2 className="text-3xl font-semibold tracking-tight">Budget calculator</h2>
+      <div className="mt-5 grid items-start gap-6 min-[900px]:grid-cols-2">
+        <div className="order-2 min-w-0 space-y-4 pb-6 min-[900px]:order-1">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="projectType">Project Type *</Label>
+              <select id="projectType" value={quoteData.projectType} onChange={(event) => update("projectType", event.target.value)} className={selectClass}>
+                <option value="">Select project type</option>
+                <option value="new-installation">New Installation</option>
+                <option value="repair">Repair Work</option>
+                <option value="restoration">Full Restoration</option>
+                <option value="painting">Stucco Painting</option>
+              </select>
+              {difference("projectType")}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="surfaceArea">Surface Area (sq ft) *</Label>
+              <Input
+                id="surfaceArea"
+                type="number"
+                min="1"
+                inputMode="decimal"
+                className="min-h-11 text-base"
+                placeholder="e.g., 1500"
+                value={quoteData.surfaceArea || ""}
+                onChange={(e) => update("surfaceArea", Number(e.target.value))}
+              />
+              {difference("surfaceArea")}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="stuccoType">Stucco Type *</Label>
+              <select id="stuccoType" value={quoteData.stuccoType} onChange={(event) => update("stuccoType", event.target.value)} className={selectClass}>
+                <option value="">Select stucco type</option>
+                <option value="traditional">Traditional Stucco</option>
+                <option value="acrylic">Acrylic Stucco</option>
+                <option value="synthetic">Synthetic Stucco (EIFS)</option>
+                <option value="cement">Cement Stucco</option>
+              </select>
+              {difference("stuccoType")}
+            </div>
+
+          </div>
+          <details className="space-y-4">
+            <summary className="min-h-11 cursor-pointer py-2 font-medium">Refine your estimate</summary>
+            <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="textureType">Texture Type</Label>
+              <select id="textureType" value={quoteData.textureType} onChange={(event) => update("textureType", event.target.value)} className={selectClass}>
+                <option value="">Select texture</option>
+                <option value="smooth">Smooth</option>
+                <option value="sand">Sand Finish</option>
+                <option value="dash">Dash Finish</option>
+                <option value="lace">Lace Texture</option>
+                <option value="spanish-lace">Spanish Lace</option>
+              </select>
+              {difference("textureType")}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="wallHeight">Wall Height</Label>
+              <select id="wallHeight" value={quoteData.wallHeight} onChange={(event) => update("wallHeight", event.target.value)} className={selectClass}>
+                <option value="">Select height</option>
+                <option value="single-story">Single Story (8-10ft)</option>
+                <option value="two-story">Two Story (16-20ft)</option>
+                <option value="three-story">Three Story (24-30ft)</option>
+              </select>
+              {difference("wallHeight")}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="accessibility">Site Accessibility</Label>
+              <select id="accessibility" value={quoteData.accessibility} onChange={(event) => update("accessibility", event.target.value)} className={selectClass}>
+                <option value="">Select accessibility</option>
+                <option value="easy">Easy Access</option>
+                <option value="moderate">Moderate Access</option>
+                <option value="difficult">Difficult Access</option>
+              </select>
+              {difference("accessibility")}
+            </div>
+          </div>
+
+          <div className="space-y-4 p-4 bg-muted rounded-lg">
+            <h4 className="font-semibold text-foreground">Additional Services</h4>
+            <div className="space-y-3">
+              <label className="flex items-center space-x-3">
+                <input
+                  type="checkbox"
+                  checked={quoteData.includeRepairs}
+                  onChange={(e) => update("includeRepairs", e.target.checked)}
+                  className="rounded border-border"
+                />
+                <span className="text-foreground">Include surface repairs (+$3.50/sq ft)</span>
+              </label>
+              {difference("includeRepairs")}
+              <label className="flex items-center space-x-3">
+                <input
+                  type="checkbox"
+                  checked={quoteData.includePainting}
+                  onChange={(e) => update("includePainting", e.target.checked)}
+                  className="rounded border-border"
+                />
+                <span className="text-foreground">Include painting (+$2.75/sq ft)</span>
+              </label>
+              {difference("includePainting")}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="timeline">Project Timeline</Label>
+            <select id="timeline" value={quoteData.timeline} onChange={(event) => update("timeline", event.target.value)} className={selectClass}>
+              <option value="">Select timeline preference</option>
+              <option value="flexible">Flexible (5% discount)</option>
+              <option value="standard">Standard Timeline</option>
+              <option value="rush">Rush Job (+25%)</option>
+            </select>
+              {difference("timeline")}
+          </div>
+
+          </details>
+
+          <div className="flex flex-wrap gap-x-4">
+          {state.undo && <button type="button" className="min-h-11 underline" onClick={() => setState((previous) => previous.undo ? { quoteData: previous.undo, field: null, delta: null, undo: null } : previous)}>Undo change</button>}
+          <button type="button" className="min-h-11 underline" onClick={() => setState({ quoteData: initial, field: null, delta: null, undo: null })}>Reset calculator</button>
+          </div>
         </div>
-
-        <Card className="shadow-xl border-border">
-          <CardHeader className="bg-primary text-primary-foreground rounded-t-lg">
-            <CardTitle className="text-2xl flex items-center">
-              <Calculator className="mr-3 h-6 w-6" />
-              Professional Quote Calculator
-            </CardTitle>
-          </CardHeader>
-          
-          <CardContent className="p-8">
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full grid-cols-2 mb-8">
-                <TabsTrigger value="calculator">Calculator</TabsTrigger>
-                <TabsTrigger value="results" disabled={!showResults}>Results</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="calculator" className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="projectType">Project Type *</Label>
-                    <Select value={quoteData.projectType} onValueChange={(value) => setQuoteData({...quoteData, projectType: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select project type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="new-installation">New Installation</SelectItem>
-                        <SelectItem value="repair">Repair Work</SelectItem>
-                        <SelectItem value="restoration">Full Restoration</SelectItem>
-                        <SelectItem value="painting">Stucco Painting</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="surfaceArea">Surface Area (sq ft) *</Label>
-                    <Input
-                      id="surfaceArea"
-                      type="number"
-                      placeholder="e.g., 1500"
-                      value={quoteData.surfaceArea || ""}
-                      onChange={(e) => setQuoteData({...quoteData, surfaceArea: Number(e.target.value)})}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="stuccoType">Stucco Type *</Label>
-                    <Select value={quoteData.stuccoType} onValueChange={(value) => setQuoteData({...quoteData, stuccoType: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select stucco type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="traditional">Traditional Stucco</SelectItem>
-                        <SelectItem value="acrylic">Acrylic Stucco</SelectItem>
-                        <SelectItem value="synthetic">Synthetic Stucco (EIFS)</SelectItem>
-                        <SelectItem value="cement">Cement Stucco</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="textureType">Texture Type</Label>
-                    <Select value={quoteData.textureType} onValueChange={(value) => setQuoteData({...quoteData, textureType: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select texture" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="smooth">Smooth</SelectItem>
-                        <SelectItem value="sand">Sand Finish</SelectItem>
-                        <SelectItem value="dash">Dash Finish</SelectItem>
-                        <SelectItem value="lace">Lace Texture</SelectItem>
-                        <SelectItem value="spanish-lace">Spanish Lace</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="wallHeight">Wall Height</Label>
-                    <Select value={quoteData.wallHeight} onValueChange={(value) => setQuoteData({...quoteData, wallHeight: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select height" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="single-story">Single Story (8-10ft)</SelectItem>
-                        <SelectItem value="two-story">Two Story (16-20ft)</SelectItem>
-                        <SelectItem value="three-story">Three Story (24-30ft)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="accessibility">Site Accessibility</Label>
-                    <Select value={quoteData.accessibility} onValueChange={(value) => setQuoteData({...quoteData, accessibility: value})}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select accessibility" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="easy">Easy Access</SelectItem>
-                        <SelectItem value="moderate">Moderate Access</SelectItem>
-                        <SelectItem value="difficult">Difficult Access</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="space-y-4 p-4 bg-muted rounded-lg">
-                  <h4 className="font-semibold text-foreground">Additional Services</h4>
-                  <div className="space-y-3">
-                    <label className="flex items-center space-x-3">
-                      <input
-                        type="checkbox"
-                        checked={quoteData.includeRepairs}
-                        onChange={(e) => setQuoteData({...quoteData, includeRepairs: e.target.checked})}
-                        className="rounded border-border"
-                      />
-                      <span className="text-foreground">Include surface repairs (+$3.50/sq ft)</span>
-                    </label>
-                    <label className="flex items-center space-x-3">
-                      <input
-                        type="checkbox"
-                        checked={quoteData.includePainting}
-                        onChange={(e) => setQuoteData({...quoteData, includePainting: e.target.checked})}
-                        className="rounded border-border"
-                      />
-                      <span className="text-foreground">Include painting (+$2.75/sq ft)</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="timeline">Project Timeline</Label>
-                  <Select value={quoteData.timeline} onValueChange={(value) => setQuoteData({...quoteData, timeline: value})}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select timeline preference" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="flexible">Flexible (5% discount)</SelectItem>
-                      <SelectItem value="standard">Standard Timeline</SelectItem>
-                      <SelectItem value="rush">Rush Job (+25%)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex gap-4 pt-6">
-                  <Button onClick={calculateQuote} className="flex-1" size="lg">
-                    Calculate Quote
-                  </Button>
-                  <Button variant="outline" onClick={resetCalculator} size="lg">
-                    Reset
-                  </Button>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="results" className="space-y-6">
-                {showResults && calculatedQuote && (
-                  <div className="text-center space-y-6">
-                    <div className="bg-primary text-primary-foreground rounded-xl p-8">
-                      <h3 className="text-2xl font-bold mb-2">Your Estimated Quote</h3>
-                      <div className="text-5xl font-bold">${calculatedQuote.toLocaleString()}</div>
-                      <p className="text-lg mt-2 opacity-90">
-                        For {quoteData.surfaceArea} sq ft of {quoteData.projectType.replace('-', ' ')}
-                      </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-3 gap-4 text-center">
-                      <div className="p-4 bg-muted rounded-lg">
-                        <Home className="h-8 w-8 mx-auto mb-2 text-primary" />
-                        <div className="font-semibold text-foreground">Professional Grade</div>
-                        <div className="text-sm text-muted-foreground">Premium materials included</div>
-                      </div>
-                      <div className="p-4 bg-muted rounded-lg">
-                        <FileText className="h-8 w-8 mx-auto mb-2 text-primary" />
-                        <div className="font-semibold text-foreground">15-Year Warranty</div>
-                        <div className="text-sm text-muted-foreground">Full coverage included</div>
-                      </div>
-                      <div className="p-4 bg-muted rounded-lg">
-                        <Phone className="h-8 w-8 mx-auto mb-2 text-primary" />
-                        <div className="font-semibold text-foreground">Free Consultation</div>
-                        <div className="text-sm text-muted-foreground">On-site assessment</div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <p className="text-muted-foreground">
-                        This estimate includes materials, labor, and our standard warranty. 
-                        Final pricing may vary based on site conditions and specific requirements.
-                      </p>
-                      
-                      <div className="flex gap-4">
-                        <Button size="lg" className="flex-1">
-                          Schedule Consultation
-                        </Button>
-                        <Button variant="outline" size="lg" onClick={() => setActiveTab("calculator")}>
-                          Modify Quote
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+        <aside className="order-1 self-start pb-2 min-[900px]:order-2 [@media(min-width:900px)_and_(min-height:740px)]:sticky [@media(min-width:900px)_and_(min-height:740px)]:top-24">
+          {showPreview ? <StuccoScene data={sceneData} /> : <div><div className="aspect-[16/9] rounded bg-[#e7ddcf] sm:aspect-[2/1]" /><div className="h-[3.25rem]" /></div>}
+        </aside>
+        <div className="sticky bottom-0 z-20 order-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t bg-background p-3 min-[900px]:col-span-2">
+          <div aria-live="polite" aria-atomic="true">
+            <p className="text-sm text-muted-foreground">Preliminary estimate</p>
+            <p className={total === null ? "text-sm" : "text-2xl font-semibold tabular-nums"}>{total === null ? "Select a project and material, and enter a positive area." : <><span className="sr-only">{currency.format(total)}</span><span aria-hidden="true">{currency.format(animatedTotal ?? total)}</span></>}</p>
+            {field === "timeline" && delta !== null && <p className="text-sm">{differenceText(delta)}</p>}
+          </div>
+          <a href="tel:+18634479805" className="inline-flex min-h-11 items-center rounded bg-[#923e2b] px-4 text-white">Call for an estimate</a>
+        </div>
       </div>
     </section>
   );
+}
+
+function differenceText(delta: number) {
+  if (delta === 0) return "Timeline did not change the price.";
+  return `Timeline ${delta > 0 ? "adds" : "subtracts"} ${currency.format(Math.abs(delta))}.`;
+}
+
+function useAnimatedTotal(total: number | null) {
+  const [display, setDisplay] = useState(total);
+  const current = useRef(total);
+  useEffect(() => {
+    const from = current.current;
+    if (total === null || from === null || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      current.current = total;
+      setDisplay(total);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    function tick(now: number) {
+      const progress = Math.min(1, (now - start) / 280);
+      const value = Math.round(from! + (total! - from!) * (1 - (1 - progress) ** 3));
+      current.current = value;
+      setDisplay(value);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [total]);
+  return display;
 }

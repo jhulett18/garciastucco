@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Phone, Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -17,20 +16,20 @@ export function Header() {
   };
 
   return (
-    <header className="bg-card/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 border-b border-border transition-colors duration-300">
+    <header className="bg-background sticky top-0 z-50 border-b border-border transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-4">
+        <div className="flex justify-between items-center py-2">
           <div className="flex items-center">
-            <h1 className="text-2xl font-bold text-primary">Garcia Professional Stucco</h1>
+            <Link href="/" className="text-lg font-semibold tracking-tight">Garcia Professional Stucco</Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden lg:flex space-x-8">
             <button onClick={() => scrollToSection('services')} className="text-foreground hover:text-primary transition-colors">
               Services
             </button>
             <button onClick={() => scrollToSection('calculator')} className="text-foreground hover:text-primary transition-colors">
-              Quote Calculator
+              Budget calculator
             </button>
             <Link href="/blog" className="text-foreground hover:text-primary transition-colors">
               Blog
@@ -40,20 +39,17 @@ export function Header() {
             </button>
           </nav>
 
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-4">
             <a href="tel:+18634479805" className="flex items-center text-primary">
               <Phone className="h-4 w-4 mr-2" />
               <span>(863) 447-9805</span>
             </a>
-            <Button onClick={() => scrollToSection('calculator')}>
-              Get Quote
-            </Button>
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center space-x-2">
+          <div className="lg:hidden flex items-center space-x-2">
             <button
-              className="p-2"
+              className="min-h-11 min-w-11 p-2"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <Menu className="h-6 w-6" />
@@ -63,13 +59,13 @@ export function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border">
+          <div className="lg:hidden py-4 border-t border-border">
             <nav className="flex flex-col space-y-4">
               <button onClick={() => scrollToSection('services')} className="text-left text-foreground hover:text-primary transition-colors">
                 Services
               </button>
               <button onClick={() => scrollToSection('calculator')} className="text-left text-foreground hover:text-primary transition-colors">
-                Quote Calculator
+                Budget calculator
               </button>
               <Link
                 href="/blog"
@@ -85,9 +81,6 @@ export function Header() {
                 <Phone className="h-4 w-4 mr-2" />
                 <span>(863) 447-9805</span>
               </a>
-              <Button onClick={() => scrollToSection('calculator')} className="self-start">
-                Get Quote
-              </Button>
             </nav>
           </div>
         )}

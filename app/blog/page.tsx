@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { allPosts } from 'contentlayer/generated';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+export const metadata: Metadata = {
+  title: "Stucco & Home Repair Blog | Garcia Professional Stucco",
+  description: "Guides to stucco repair, restoration, and exterior maintenance for Florida homeowners.",
+  alternates: { canonical: "/blog" },
+};
 
 const posts = allPosts.sort((a, b) => +new Date(b.date) - +new Date(a.date));
 

@@ -6,7 +6,7 @@ export function Footer() {
   return (
     <footer className="bg-card border-t border-border transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid md:grid-cols-4 gap-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div className="space-y-4">
             <h3 className="text-2xl font-bold text-foreground">Garcia Professional Stucco</h3>
@@ -59,15 +59,13 @@ export function Footer() {
                   <a href="tel:+18634479805" className="font-semibold text-foreground">
                     (863) 447-9805
                   </a>
-                  <p className="text-sm text-muted-foreground">24/7 Emergency Line</p>
                 </div>
               </div>
               
               <div className="flex items-center space-x-3">
                 <Mail className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="text-foreground">info@garciaprofessionalstucco.com</p>
-                  <p className="text-sm text-muted-foreground">Response within 2 hours</p>
+                  <p className="break-all text-foreground">info@garciaprofessionalstucco.com</p>
                 </div>
               </div>
               
@@ -75,7 +73,6 @@ export function Footer() {
                 <MapPin className="h-5 w-5 text-primary" />
                 <div>
                   <p className="text-foreground">Okeechobee, Florida</p>
-                  <p className="text-sm text-muted-foreground">Fully Insured</p>
                 </div>
               </div>
             </div>
@@ -86,7 +83,6 @@ export function Footer() {
           <div className="grid md:grid-cols-2 gap-4 items-center">
             <div className="text-muted-foreground text-sm">
               <p>&copy; {currentYear} Garcia Professional Stucco. All rights reserved.</p>
-              <p>Bonded & Insured in Florida</p>
             </div>
             
             <div className="text-right text-muted-foreground text-sm">
