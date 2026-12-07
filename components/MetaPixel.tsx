@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 
 export function MetaPixelPageView() {
   const pathname = usePathname()
-  const lastPath = useRef<string | null>(null)
+  const lastPath = useRef(pathname)
 
   useEffect(() => {
     const { fbq } = window as Window & { fbq?: (...args: string[]) => void }
