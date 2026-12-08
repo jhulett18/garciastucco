@@ -11,7 +11,7 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="text-2xl font-bold text-foreground">Garcia Professional Stucco</h3>
             <p className="text-muted-foreground">
-              25+ years of experience.
+              With 25+ years of stucco experience, we help homeowners in South and Central Florida understand what needs repair and what the work will cost. We take care to match the surrounding finish so the repair blends in with your home.
             </p>
             <div className="flex space-x-4">
               <Facebook className="h-6 w-6 text-muted-foreground hover:text-foreground cursor-pointer transition-colors" />
