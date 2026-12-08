@@ -35,6 +35,7 @@ export function Services() {
         <path d="M2 41Q49 5 151 5M7 51Q61 16 176 16M22 58q62-30 131-28M38 62q54-19 110-17M74 61l38-6" />
       </svg>
       <h2 className="relative max-w-[65%] text-3xl font-semibold tracking-tight">Stucco services</h2>
+      <p className="relative mt-3 max-w-xl border-l-4 border-[#923e2b] pl-3 text-sm"><strong>Traditional stucco only.</strong> We do not use EIFS (synthetic stucco) or other stucco systems.</p>
       <div className="relative mt-6 grid gap-x-8 gap-y-4 rounded bg-background p-4 sm:grid-cols-2 sm:p-6">
         {services.map(({ title, description, artwork, tilt }) => (
           <div key={title} className="relative border-t py-4 pr-14 sm:pr-16 lg:pr-24">

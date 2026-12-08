@@ -11,7 +11,7 @@ const metaPixelId = '2327388188041922'
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.garciaprofessionalstucco.com"),
   title: 'Garcia Professional Stucco - Okeechobee & South Florida Stucco Services',
-  description: 'Expert stucco installation, repair, and restoration services in Okeechobee, Lake Placid, Sebring, and throughout South Florida. Fully insured with 25+ years of experience. Free estimates!',
+  description: 'Expert stucco installation, repair, and restoration services in Okeechobee, Lake Placid, Sebring, and throughout South Florida. 25+ years of experience. Free estimates!',
 }
 
 export default function RootLayout({

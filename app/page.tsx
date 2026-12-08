@@ -5,7 +5,6 @@ import { ProjectGallery } from "@/components/ProjectGallery";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Services } from "@/components/Services";
-import { QuoteCalculator } from "@/components/QuoteCalculator";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 
@@ -21,7 +20,6 @@ export default function Home() {
         <Hero />
         <ProjectGallery />
         <Services />
-        <QuoteCalculator />
         <GoogleReviews />
         <Contact />
       </main>

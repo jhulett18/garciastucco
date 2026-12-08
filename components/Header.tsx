@@ -28,9 +28,6 @@ export function Header() {
             <button onClick={() => scrollToSection('services')} className="text-foreground hover:text-primary transition-colors">
               Services
             </button>
-            <button onClick={() => scrollToSection('calculator')} className="text-foreground hover:text-primary transition-colors">
-              Budget calculator
-            </button>
             <Link href="/blog" className="text-foreground hover:text-primary transition-colors">
               Blog
             </Link>
@@ -63,9 +60,6 @@ export function Header() {
             <nav className="flex flex-col space-y-4">
               <button onClick={() => scrollToSection('services')} className="text-left text-foreground hover:text-primary transition-colors">
                 Services
-              </button>
-              <button onClick={() => scrollToSection('calculator')} className="text-left text-foreground hover:text-primary transition-colors">
-                Budget calculator
               </button>
               <Link
                 href="/blog"

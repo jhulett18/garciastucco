@@ -11,7 +11,7 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="text-2xl font-bold text-foreground">Garcia Professional Stucco</h3>
             <p className="text-muted-foreground">
-              Professional stucco services serving Okeechobee and South Florida with 25+ years of experience. Fully insured and committed to quality craftsmanship built for Florida&apos;s climate.
+              25+ years of experience.
             </p>
             <div className="flex space-x-4">
               <Facebook className="h-6 w-6 text-muted-foreground hover:text-foreground cursor-pointer transition-colors" />
@@ -22,14 +22,10 @@ export function Footer() {
 
           {/* Services */}
           <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-foreground">Our Services</h4>
+            <h4 className="text-lg font-semibold text-foreground">Additional services</h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li className="hover:text-foreground cursor-pointer transition-colors">New Stucco Installation</li>
-              <li className="hover:text-foreground cursor-pointer transition-colors">Stucco Repair & Restoration</li>
-              <li className="hover:text-foreground cursor-pointer transition-colors">Stucco Painting & Finishing</li>
               <li className="hover:text-foreground cursor-pointer transition-colors">Emergency Stucco Services</li>
               <li className="hover:text-foreground cursor-pointer transition-colors">Commercial Projects</li>
-              <li className="hover:text-foreground cursor-pointer transition-colors">Insurance Claims</li>
             </ul>
           </div>
 
@@ -65,7 +61,7 @@ export function Footer() {
               <div className="flex items-center space-x-3">
                 <Mail className="h-5 w-5 text-primary" />
                 <div>
-                  <p className="break-all text-foreground">info@garciaprofessionalstucco.com</p>
+                  <p className="break-all text-foreground">garciaprostucco.office@gmail.com</p>
                 </div>
               </div>
               
